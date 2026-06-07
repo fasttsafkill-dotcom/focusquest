@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>FocusQuest — Вход</title>
+
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+	<link rel="stylesheet" href="css/reset.css">
+	<link rel="stylesheet" href="css/variables.css">
+	<link rel="stylesheet" href="css/styles.css">
+	<link rel="stylesheet" href="css/auth.css">
+</head>
+<body class="auth-body">
+
+	<div class="auth-container">
+
+		<div class="auth-logo">
+			<span class="auth-logo__icon">◐</span>
+			<span class="auth-logo__text">FocusQuest</span>
+		</div>
+
+		<p class="auth-tagline">Focus. Level Up. Repeat.</p>
+
+		<div class="auth-card">
+
+			<div class="auth-tabs">
+				<button class="auth-tab auth-tab--active" id="tabLogin">Войти</button>
+				<button class="auth-tab" id="tabRegister">Создать аккаунт</button>
+			</div>
+
+			<!-- ФОРМА ВХОДА -->
+			<div class="auth-form" id="formLogin">
+				<div class="auth-field">
+					<label class="auth-label">Имя пользователя</label>
+					<input
+						type="text"
+						id="loginUsername"
+						class="auth-input"
+						placeholder="Только латиница, например: aydin"
+						autocomplete="username"
+					>
+				</div>
+				<div class="auth-field">
+					<label class="auth-label">Пароль</label>
+					<div class="auth-input-wrap">
+						<input
+							type="password"
+							id="loginPassword"
+							class="auth-input auth-input--password"
+							placeholder="Введи пароль"
+							autocomplete="current-password"
+						>
+						<button class="auth-eye-btn" data-target="loginPassword" title="Показать/скрыть пароль" aria-label="Показать пароль">
+							👁
+						</button>
+					</div>
+				</div>
+				<div class="auth-error" id="loginError"></div>
+				<button class="btn btn--primary auth-submit" id="loginBtn">
+					Войти ▶
+				</button>
+			</div>
+
+			<!-- ФОРМА РЕГИСТРАЦИИ -->
+			<div class="auth-form" id="formRegister" style="display: none;">
+				<div class="auth-field">
+					<label class="auth-label">Имя пользователя</label>
+					<input
+						type="text"
+						id="registerUsername"
+						class="auth-input"
+						placeholder="Только латиница, мин. 3 символа"
+						autocomplete="username"
+					>
+					<span class="auth-hint">Только буквы a–z, цифры, нижнее подчёркивание</span>
+				</div>
+				<div class="auth-field">
+					<label class="auth-label">Пароль</label>
+					<div class="auth-input-wrap">
+						<input
+							type="password"
+							id="registerPassword"
+							class="auth-input auth-input--password"
+							placeholder="Только латиница, мин. 4 символа"
+							autocomplete="new-password"
+						>
+						<button class="auth-eye-btn" data-target="registerPassword" title="Показать/скрыть пароль" aria-label="Показать пароль">
+							👁
+						</button>
+					</div>
+					<span class="auth-hint">Только буквы a–z, A–Z, цифры и символы</span>
+				</div>
+				<div class="auth-field">
+					<label class="auth-label">Повтори пароль</label>
+					<div class="auth-input-wrap">
+						<input
+							type="password"
+							id="registerPasswordConfirm"
+							class="auth-input auth-input--password"
+							placeholder="Повтори пароль"
+							autocomplete="new-password"
+						>
+						<button class="auth-eye-btn" data-target="registerPasswordConfirm" title="Показать/скрыть пароль" aria-label="Показать пароль">
+							👁
+						</button>
+					</div>
+				</div>
+				<div class="auth-error" id="registerError"></div>
+				<button class="btn btn--primary auth-submit" id="registerBtn">
+					Создать аккаунт ▶
+				</button>
+			</div>
+
+		</div>
+
+		<div class="auth-profiles" id="profilesList" style="display: none;"></div>
+
+	</div>
+
+	<script src="js/storage.js"></script>
+	<script src="js/auth.js"></script>
+	<script>
+		// Применяем тему
+		const savedTheme = (() => {
+			try {
+				const keys = Object.keys(localStorage).filter(k => k.startsWith('focusquest_data_'));
+				for (const key of keys) {
+					const data = JSON.parse(localStorage.getItem(key));
+					if (data?.settings?.theme) return data.settings.theme;
+				}
+			} catch {}
+			return 'light';
+		})();
+		document.documentElement.setAttribute('data-theme', savedTheme);
+
+		// Уже залогинен — на главную
+		if (Auth.getSession()) window.location.href = 'index.html';
+
+		// === Регулярки валидации ===
+		const LATIN_USERNAME = /^[a-zA-Z0-9_]{3,20}$/;
+		const LATIN_PASSWORD = /^[a-zA-Z0-9!@#$%^&*()_\-+=]{4,50}$/;
+
+		// === Переключение табов ===
+		document.getElementById('tabLogin').addEventListener('click', () => {
+			document.getElementById('tabLogin').classList.add('auth-tab--active');
+			document.getElementById('tabRegister').classList.remove('auth-tab--active');
+			document.getElementById('formLogin').style.display = 'flex';
+			document.getElementById('formRegister').style.display = 'none';
+		});
+
+		document.getElementById('tabRegister').addEventListener('click', () => {
+			document.getElementById('tabRegister').classList.add('auth-tab--active');
+			document.getElementById('tabLogin').classList.remove('auth-tab--active');
+			document.getElementById('formRegister').style.display = 'flex';
+			document.getElementById('formLogin').style.display = 'none';
+		});
+
+		// === Кнопки показать/скрыть пароль ===
+		document.querySelectorAll('.auth-eye-btn').forEach(btn => {
+			btn.addEventListener('click', () => {
+				const input = document.getElementById(btn.dataset.target);
+				if (!input) return;
+				if (input.type === 'password') {
+					input.type = 'text';
+					btn.textContent = '🙈';
+					btn.title = 'Скрыть пароль';
+				} else {
+					input.type = 'password';
+					btn.textContent = '👁';
+					btn.title = 'Показать пароль';
+				}
+			});
+		});
+
+		// === Ошибки ===
+		function showError(id, msg) {
+			const el = document.getElementById(id);
+			el.textContent = msg;
+			el.style.display = 'block';
+		}
+		function clearError(id) {
+			const el = document.getElementById(id);
+			el.textContent = '';
+			el.style.display = 'none';
+		}
+
+		// === Вход ===
+		document.getElementById('loginBtn').addEventListener('click', async () => {
+			clearError('loginError');
+			const username = document.getElementById('loginUsername').value.trim();
+			const password = document.getElementById('loginPassword').value;
+			const btn = document.getElementById('loginBtn');
+
+			// Валидация латиницы
+			if (!LATIN_USERNAME.test(username)) {
+				showError('loginError', 'Имя: только латиница, цифры и _ (3–20 символов)');
+				return;
+			}
+
+			btn.textContent = 'Вхожу...';
+			btn.disabled = true;
+
+			const result = await Auth.login(username, password);
+
+			if (result.success) {
+				window.location.href = 'index.html';
+			} else {
+				showError('loginError', result.error);
+				btn.textContent = 'Войти ▶';
+				btn.disabled = false;
+			}
+		});
+
+		['loginUsername', 'loginPassword'].forEach(id => {
+			document.getElementById(id).addEventListener('keydown', e => {
+				if (e.key === 'Enter') document.getElementById('loginBtn').click();
+			});
+		});
+
+		// === Регистрация ===
+		document.getElementById('registerBtn').addEventListener('click', async () => {
+			clearError('registerError');
+			const username = document.getElementById('registerUsername').value.trim();
+			const password = document.getElementById('registerPassword').value;
+			const confirm = document.getElementById('registerPasswordConfirm').value;
+			const btn = document.getElementById('registerBtn');
+
+			// Валидация
+			if (!LATIN_USERNAME.test(username)) {
+				showError('registerError', 'Имя: только латиница, цифры и _ (3–20 символов)');
+				return;
+			}
+			if (!LATIN_PASSWORD.test(password)) {
+				showError('registerError', 'Пароль: только латиница и символы (4–50 символов)');
+				return;
+			}
+			if (password !== confirm) {
+				showError('registerError', 'Пароли не совпадают');
+				return;
+			}
+
+			btn.textContent = 'Создаю...';
+			btn.disabled = true;
+
+			const result = await Auth.register(username, password);
+
+			if (result.success) {
+				window.location.href = 'index.html';
+			} else {
+				showError('registerError', result.error);
+				btn.textContent = 'Создать аккаунт ▶';
+				btn.disabled = false;
+			}
+		});
+
+		['registerUsername', 'registerPassword', 'registerPasswordConfirm'].forEach(id => {
+			document.getElementById(id).addEventListener('keydown', e => {
+				if (e.key === 'Enter') document.getElementById('registerBtn').click();
+			});
+		});
+
+		// === Быстрый вход — список профилей ===
+		function renderProfiles() {
+			const users = Auth.getUsers();
+			const list = document.getElementById('profilesList');
+			const entries = Object.values(users);
+			if (entries.length === 0) return;
+
+			list.style.display = 'block';
+			list.innerHTML = `
+				<p class="auth-profiles__title">Быстрый вход</p>
+				<div class="auth-profiles__grid">
+					${entries.map(u => `
+						<button class="auth-profile-btn" data-username="${u.username}">
+							<div class="auth-profile-btn__avatar" style="background:${u.avatar}">
+								${u.username[0].toUpperCase()}
+							</div>
+							<span class="auth-profile-btn__name">${u.username}</span>
+						</button>
+					`).join('')}
+				</div>
+			`;
+
+			list.querySelectorAll('.auth-profile-btn').forEach(btn => {
+				btn.addEventListener('click', () => {
+					document.getElementById('tabLogin').click();
+					document.getElementById('loginUsername').value = btn.dataset.username;
+					document.getElementById('loginPassword').focus();
+				});
+			});
+		}
+
+		renderProfiles();
+	</script>
+</body>
+</html>

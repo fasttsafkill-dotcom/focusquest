@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="description" content="FocusQuest — помодоро-таймер с геймификацией">
+	<title>FocusQuest — Focus. Level Up. Repeat.</title>
+
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+	<link rel="stylesheet" href="css/reset.css">
+	<link rel="stylesheet" href="css/variables.css">
+	<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+	<header class="header">
+		<div class="header__inner">
+
+			<a href="index.html" class="logo">
+				<span class="logo__icon">◐</span>
+				<span class="logo__text">FocusQuest</span>
+			</a>
+
+			<div class="user-stats">
+				<div class="user-stats__level">
+					<span class="user-stats__label" data-i18n="stats.label">Уровень</span>
+					<span class="user-stats__value" id="userLevel">1</span>
+				</div>
+				<div class="xp-bar">
+					<div class="xp-bar__track">
+						<div class="xp-bar__fill" id="xpBarFill" style="width: 0%"></div>
+					</div>
+					<div class="xp-bar__text">
+						<span id="currentXP">0</span> / <span id="nextLevelXP">100</span> XP
+					</div>
+				</div>
+				<div class="user-stats__streak" title="Дней подряд">
+					<span>🔥</span>
+					<span id="userStreak">0</span>
+				</div>
+			</div>
+
+			<div class="header__actions">
+				<nav class="nav">
+					<a href="index.html" class="nav__link nav__link--active" data-i18n="nav.timer">Таймер</a>
+					<a href="pages/achievements.html" class="nav__link" data-i18n="nav.achievements">Достижения</a>
+					<a href="pages/stats.html" class="nav__link" data-i18n="nav.stats">Статистика</a>
+				</nav>
+
+				<div class="header__controls">
+
+					<button class="icon-btn" id="themeToggle" aria-label="Сменить тему">
+						<span class="icon-btn__sun">☀</span>
+						<span class="icon-btn__moon">🌙</span>
+					</button>
+
+					<div class="lang-switcher">
+						<button class="lang-btn" data-lang="ru">RU</button>
+						<button class="lang-btn" data-lang="en">EN</button>
+						<button class="lang-btn" data-lang="kk">KZ</button>
+					</div>
+
+					<div class="profile-menu-wrap" id="profileMenuWrap">
+						<div class="user-avatar" id="headerAvatar" title="Профиль">
+							<span id="headerAvatarText">?</span>
+						</div>
+						<div class="profile-menu" id="profileMenu">
+							<div class="profile-menu__header">
+								<div class="profile-menu__avatar" id="menuAvatar">?</div>
+								<div class="profile-menu__info">
+									<span class="profile-menu__name" id="menuUsername">—</span>
+									<span class="profile-menu__level" id="menuLevel">Уровень 1</span>
+								</div>
+							</div>
+							<div class="profile-menu__divider"></div>
+							<button class="profile-menu__item profile-menu__item--danger" id="menuLogout">
+								<span class="profile-menu__item-icon">⇥</span>
+								Выйти
+							</button>
+						</div>
+					</div>
+
+				</div>
+			</div>
+
+		</div>
+	</header>
+
+	<main class="main">
+		<section class="timer-section">
+
+			<div class="mode-switcher">
+				<button class="mode-btn mode-btn--active" data-mode="focus" id="btnFocus">
+					<span data-i18n="mode.focus">Фокус</span>
+				</button>
+				<button class="mode-btn mode-btn--eye" data-mode="short" id="btnEyeBreak">
+					👁 <span data-i18n="mode.short">Перерыв для глаз</span>
+				</button>
+			</div>
+
+			<div class="timer">
+				<svg class="timer__ring" viewBox="0 0 280 280">
+					<circle class="timer__ring-bg" cx="140" cy="140" r="130" />
+					<circle class="timer__ring-progress" cx="140" cy="140" r="130" id="timerProgress" />
+				</svg>
+				<div class="timer__display">
+					<div class="timer__time" id="timerDisplay">25:00</div>
+					<div class="timer__label" id="timerLabel" data-i18n="timer.ready">Готов к фокусу</div>
+				</div>
+			</div>
+
+			<div class="controls">
+				<button class="btn btn--primary" id="startBtn">
+					<span class="btn__icon">▶</span>
+					<span class="btn__text" data-i18n="btn.start">Старт</span>
+				</button>
+				<button class="btn btn--secondary" id="resetBtn">
+					<span class="btn__icon">↺</span>
+					<span class="btn__text" data-i18n="btn.reset">Сброс</span>
+				</button>
+			</div>
+
+			<div class="day-stats">
+				<div class="day-stat">
+					<div class="day-stat__value" id="todaySessions">0</div>
+					<div class="day-stat__label" data-i18n="day.sessions">Сессий сегодня</div>
+				</div>
+				<div class="day-stat">
+					<div class="day-stat__value" id="todayMinutes">0</div>
+					<div class="day-stat__label" data-i18n="day.minutes">Минут фокуса</div>
+				</div>
+				<div class="day-stat">
+					<div class="day-stat__value" id="todayXP">0</div>
+					<div class="day-stat__label" data-i18n="day.xp">XP за день</div>
+				</div>
+			</div>
+
+		</section>
+	</main>
+
+	<div class="toast-container" id="toastContainer"></div>
+
+	<div class="current-task" id="currentTask" style="display:none; position:fixed; bottom:24px; left:50%; transform:translateX(-50%); z-index:50;">
+		<span class="current-task__label">🎯</span>
+		<span class="current-task__text" id="currentTaskText"></span>
+	</div>
+
+	<div class="eye-break-screen" id="eyeBreakScreen" style="display:none;">
+		<div class="eye-break-screen__inner">
+			<div class="eye-break-screen__icon">👁</div>
+			<h2 class="eye-break-screen__title">Перерыв для глаз</h2>
+			<p class="eye-break-screen__instruction" id="eyeInstruction">Отложите взгляд от экрана</p>
+			<div class="eye-break-screen__timer" id="eyeTimer">1:30</div>
+			<div class="eye-break-screen__progress">
+				<div class="eye-break-screen__progress-fill" id="eyeProgressFill"></div>
+			</div>
+			<button class="btn btn--secondary" id="eyeBreakSkip" style="margin-top:2rem; color:rgba(255,255,255,0.7); border-color:rgba(255,255,255,0.2);">
+				Пропустить
+			</button>
+		</div>
+	</div>
+
+	<div class="modal" id="taskModal">
+		<div class="modal__overlay"></div>
+		<div class="modal__content">
+			<h2 class="modal__title">Над чем работаешь?</h2>
+			<p style="margin-bottom:1.5rem; font-size:14px; color:var(--color-text-secondary);">
+				Назови задачу — это поможет отслеживать прогресс
+			</p>
+			<input
+				type="text"
+				id="taskModalInput"
+				class="task-input__field"
+				placeholder="Например: Писать дипломную работу"
+				maxlength="80"
+				style="margin-bottom:1rem;"
+			>
+			<button class="btn btn--primary" id="taskModalStart" style="width:100%;">
+				Начать фокус ▶
+			</button>
+		</div>
+	</div>
+
+	<div class="modal" id="levelUpModal">
+		<div class="modal__overlay"></div>
+		<div class="modal__content">
+			<div class="modal__icon">⭐</div>
+			<h2 class="modal__title" data-i18n="modal.levelUp">Новый уровень!</h2>
+			<p class="modal__subtitle">
+				<span data-i18n="modal.levelUpText">Ты достиг уровня</span>
+				<span id="newLevel">2</span>
+			</p>
+			<button class="btn btn--primary" id="modalCloseBtn" data-i18n="modal.continue">Продолжить</button>
+		</div>
+	</div>
+
+	<div class="modal" id="achievementModal">
+		<div class="modal__overlay"></div>
+		<div class="modal__content modal__content--achievement">
+			<div class="achievement-unlock">
+				<div class="achievement-unlock__sparkles">
+					<span>✨</span><span>✨</span><span>✨</span>
+				</div>
+				<div class="achievement-unlock__icon" id="achievementIcon">🏆</div>
+				<p class="achievement-unlock__label" data-i18n="modal.achievementUnlocked">Достижение разблокировано!</p>
+				<h2 class="achievement-unlock__name" id="achievementName">Название</h2>
+				<p class="achievement-unlock__desc" id="achievementDesc">Описание</p>
+				<div class="achievement-unlock__reward">
+					<span>+</span><span id="achievementXP">10</span><span> XP</span>
+				</div>
+				<button class="btn btn--primary" id="achievementCloseBtn" data-i18n="modal.cool">Круто!</button>
+			</div>
+		</div>
+	</div>
+
+	<script src="js/storage.js"></script>
+	<script src="js/auth.js"></script>
+	<script src="js/i18n.js"></script>
+	<script src="js/theme.js"></script>
+	<script src="js/achievements.js"></script>
+	<script src="js/gamification.js"></script>
+	<script src="js/sounds.js"></script>
+	<script src="js/afk.js"></script>
+	<script src="js/timer.js"></script>
+	<script src="js/app.js"></script>
+</body>
+</html>
